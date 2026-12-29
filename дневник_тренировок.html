@@ -486,6 +486,7 @@ svg .chart-dot:hover{r:6}
 @media (max-width:520px){
   .row-3{grid-template-columns:1fr 1fr}
   .row-3 .field label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seg button{font-size:13px;padding:6px 4px;min-height:40px}
 }
 .flex{display:flex;align-items:center;gap:10px}
 .flex-between{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -501,6 +502,7 @@ textarea{resize:vertical;min-height:70px}
 .readme-box{font-size:13px;color:var(--text-secondary);line-height:1.6;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word}
 .readme-box b{color:var(--accent)}
 </style>
+<base target="_blank">
 </head>
 <body>
 <nav id="navTop" aria-label="Основная навигация"></nav>
@@ -541,12 +543,14 @@ textarea{resize:vertical;min-height:70px}
 
     <div class="card">
       <div class="seg" role="tablist" aria-label="Тип тренировки">
-        <button id="typeA" role="tab">Тренировка А</button>
-        <button id="typeB" role="tab">Тренировка Б</button>
+        <button id="typeA" role="tab">Верх А</button>
+        <button id="typeB" role="tab">Верх Б</button>
         <button id="typeC" role="tab">Своя</button>
+        <button id="typeD" role="tab">Низ А</button>
+        <button id="typeE" role="tab">Низ Б</button>
       </div>
-      <label style="margin-top:-4px">Неделя цикла (периодизация)</label>
-      <div class="seg" role="tablist" aria-label="Неделя цикла" style="margin-top:2px">
+      <label style="margin-top:-4px">Тип недели (периодизация)</label>
+      <div class="seg" role="tablist" aria-label="Тип недели" style="margin-top:2px">
         <button id="week1" role="tab" data-week="1">Лёгкая</button>
         <button id="week2" role="tab" data-week="2">Средняя</button>
         <button id="week3" role="tab" data-week="3">Тяжёлая</button>
@@ -566,8 +570,11 @@ textarea{resize:vertical;min-height:70px}
 
     <div id="exerciseList"></div>
 
-    <div class="dropdown" id="addExWrap">
-      <button class="btn btn-secondary btn-block" id="addExBtn">➕ Добавить упражнение</button>
+    <div class="row-2">
+      <div class="dropdown" id="addExWrap">
+        <button class="btn btn-secondary btn-block" id="addExBtn">➕ Добавить упражнение</button>
+      </div>
+      <button class="btn btn-secondary btn-block" id="loadProgBtn">📋 Подставить программу</button>
     </div>
 
     <div class="field mt">
@@ -585,9 +592,11 @@ textarea{resize:vertical;min-height:70px}
     <div class="filters">
       <select id="histFilterType" aria-label="Фильтр по типу">
         <option value="">Все типы</option>
-        <option value="A">Тренировка А</option>
-        <option value="B">Тренировка Б</option>
+        <option value="A">Верх А</option>
+        <option value="B">Верх Б</option>
         <option value="C">Своя</option>
+        <option value="D">Низ А</option>
+        <option value="E">Низ Б</option>
       </select>
       <input type="date" id="histFilterDate" aria-label="Фильтр по дате">
       <button class="btn btn-ghost" id="histFilterReset">Сброс</button>
@@ -839,7 +848,7 @@ textarea{resize:vertical;min-height:70px}
         <span id="cloudStatus" class="muted">—</span>
       </div>
       <div class="flex-between mt">
-        <span class="muted">Неделя цикла</span>
+        <span class="muted">Неделя программы</span>
         <span id="settingsCycleInfo" class="accent"></span>
       </div>
     </div>
@@ -890,10 +899,7 @@ textarea{resize:vertical;min-height:70px}
     <div class="card">
       <div class="chart-title">Программа и периодизация</div>
       <div class="muted" style="margin-bottom:10px" id="programAutoInfo"></div>
-      <div class="row-2">
-        <div class="field"><label for="progWeek">Неделя программы (1–21)</label><input type="number" id="progWeek" step="1" min="1" max="21"></div>
-        <div class="field"><label for="progCycle">Цикл (1–7)</label><input type="number" id="progCycle" step="1" min="1" max="7"></div>
-      </div>
+      <div class="field"><label for="progWeek">Неделя программы (1–12)</label><input type="number" id="progWeek" step="1" min="1" max="12"></div>
       <label style="margin-top:2px">Периодизация недели</label>
       <div class="seg" role="tablist" aria-label="Периодизация недели" style="margin-top:2px">
         <button type="button" id="progType1" role="tab">Лёгкая</button>
@@ -1071,36 +1077,77 @@ const firebaseConfig = {
   messagingSenderId: "436563228078",
   appId: "1:436563228078:web:0f11ad0291c3dbf97b843f"
 };
-const START_DATE = '2026-09-01';   // стартовая дата программы
+const START_DATE = '2027-01-04';   // стартовая дата программы
+const PROGRAM_WEEKS = 12;
 const GOAL_WEIGHT = 70;            // целевой вес, кг
 const DAY_MS = 86400000;
 const HISTORY_PAGE = 50;
 
 // ===== DATA =====
-const PROGRAM_A = [
-  {name:'Приседания со штангой', category:'ноги', alternatives:['Жим ногами','Гакк-приседания','Болгарские сплит-приседания с гантелями','Приседания в Смите']},
-  {name:'Сгибание ног лёжа', category:'ноги', alternatives:['Сгибание ног сидя','Румынская тяга','Ягодичный мост']},
-  {name:'Гиперэкстензия', category:'спина', alternatives:['Обратная гиперэкстензия','Ягодичный мост с гантелью']},
-  {name:'Жим гантелей на наклонной скамье', category:'грудь', alternatives:['Жим штанги на наклонной','Жим в тренажёре сидя','Жим гантелей на горизонтальной скамье']},
-  {name:'Сведение в тренажёре с упором предплечий (локти)', category:'грудь', alternatives:['Сведение в кроссовере','Отжимания на брусьях','Жим гантелей с супинацией']},
-  {name:'Тяга верхнего блока к груди', category:'спина', alternatives:['Подтягивания в тренажёре','Тяга верхнего блока узким обратным хватом','Тяга верхнего блока V-рукояткой']},
-  {name:'Тяга гантели в наклоне к поясу', category:'спина', alternatives:['Тяга в тренажёре Хаммер','Тяга Т-грифа','Тяга штанги в наклоне']},
-  {name:'Французский жим лёжа', category:'руки', alternatives:['Трицепс в кроссовере с канатной рукояткой','Отжимания на брусьях','Французский жим одной гантелью из-за головы']},
-  {name:'Бицепс в Скотте', category:'руки', alternatives:['Сгибание рук молотком','Тяга на бицепс ко лбу','Сгибание рук со штангой Z-грифом','Концентрированное сгибание']}
+const PROGRAM_UPPER_A = [
+  {name:'Жим гантелей на наклонной скамье', category:'грудь',
+   alternatives:['Жим в тренажёре сидя','Жим штанги на наклонной','Жим гантелей на горизонтальной скамье']},
+  {name:'Жим в тренажёре плеч', category:'плечи',
+   alternatives:['Жим гантелей сидя','Арнольд-жим']},
+  {name:'Тяга верхнего блока нейтральным хватом (широкая ручка)', category:'спина',
+   alternatives:['Тяга верхнего блока к груди','Тяга верхнего блока V-рукояткой','Тяга верхнего блока узким обратным хватом']},
+  {name:'Тяга Т-грифа', category:'спина',
+   alternatives:['Тяга в тренажёре Хаммер','Тяга штанги в наклоне']},
+  {name:'Сведение в тренажёре', category:'грудь',
+   alternatives:['Сведение в кроссовере','Отжимания на брусьях']},
+  {name:'Обратное разведение рук в кроссовере с верхних блоков', category:'плечи',
+   alternatives:['Обратное разведение в тренажёре / Тяга Ли Хейни','Тяга верхнего блока к лицу','Разведение гантелей в наклоне']},
+  {name:'Махи гантелей в стороны', category:'плечи', alternatives:[]}
 ];
-const PROGRAM_B = [
-  {name:'Разгибание ног в тренажёре', category:'ноги', alternatives:['Приседания со штангой','Гакк-приседания','Жим ногами']},
-  {name:'Румынская тяга', category:'ноги', alternatives:['Сгибание ног лёжа','Сгибание ног сидя','Гиперэкстензия']},
-  {name:'Ягодичный мост со штангой', category:'ноги', alternatives:['Ягодичный мост с гантелью','Обратная гиперэкстензия']},
-  {name:'Подъём на носки стоя', category:'ноги', alternatives:['Подъём на носки сидя','Подъём на носки в тренажёре','Подъём на ступеньку с гантелями']},
-  {name:'Пожимание плечами с гантелями', category:'плечи', alternatives:['Пожимание со штангой','Тяга штанги к подбородку','Тяга к подбородку в Смите']},
-  {name:'Протяжка', category:'плечи', alternatives:['Жим гантелей сидя','Арнольд-жим','Жим в тренажёре плеч','Махи гантелей в стороны']},
-  {name:'Обратное разведение в тренажёре / Тяга Ли Хейни', category:'плечи', alternatives:['Разведение гантелей в наклоне','Тяга верхнего блока к лицу']},
-  {name:'Сведение рук в кроссовере', category:'грудь', alternatives:['Сведение в тренажёре','Отжимания на брусьях','Жим в кроссовере снизу']},
-  {name:'Отжимания на брусьях', category:'руки', alternatives:['Французский жим одной гантелью из-за головы','Трицепс в кроссовере с канатной рукояткой','Французский жим лёжа']},
-  {name:'Сгибание рук молотком', category:'руки', alternatives:['Бицепс в Скотте','Тяга на бицепс ко лбу','Сгибание рук со штангой Z-грифом','Концентрированное сгибание']}
+const PROGRAM_UPPER_B = [
+  {name:'Подтягивания с весом', category:'спина',
+   alternatives:['Тяга верхнего блока к груди','Подтягивания в тренажёре','Подтягивания обычным хватом']},
+  {name:'Тяга гантели в наклоне к поясу', category:'спина',
+   alternatives:['Тяга штанги в наклоне','Тяга в тренажёре Хаммер']},
+  {name:'Жим гантелей на наклонной скамье', category:'грудь',
+   alternatives:['Жим в тренажёре сидя']},
+  {name:'Протяжка', category:'плечи',
+   alternatives:['Жим в тренажёре плеч','Махи гантелей в стороны']},
+  {name:'Тяга в тренажёре Хаммер', category:'спина',
+   alternatives:['Тяга Т-грифа','Фронтальная тяга']},
+  {name:'Сведение в тренажёре с упором предплечий (локти)', category:'грудь',
+   alternatives:['Сведение в кроссовере']},
+  {name:'Обратное разведение рук в кроссовере с верхних блоков', category:'плечи',
+   alternatives:['Обратное разведение в тренажёре / Тяга Ли Хейни','Разведение гантелей в наклоне']},
+  {name:'Махи гантелей в стороны', category:'плечи', alternatives:[]}
 ];
-const PROGRAMS = {A: PROGRAM_A, B: PROGRAM_B};
+const PROGRAM_LOWER_A = [
+  {name:'Гакк-приседания', category:'ноги',
+   alternatives:['Приседания в Смите','Жим ногами']},
+  {name:'Приседания в Смите', category:'ноги',
+   alternatives:['Жим ногами','Болгарские сплит-приседания с гантелями']},
+  {name:'Разгибание ног в тренажёре', category:'ноги', alternatives:[]},
+  {name:'Сгибание ног лёжа', category:'ноги',
+   alternatives:['Сгибание ног сидя']},
+  {name:'Подъём на носки стоя', category:'ноги',
+   alternatives:['Подъём на носки сидя','Подъём на носки в тренажёре']},
+  {name:'Гиперэкстензия', category:'спина',
+   alternatives:['Ягодичный мост с гантелью']},
+  {name:'Сгибание рук со штангой Z-грифом', category:'руки',
+   alternatives:['Бицепс в Скотте','Сгибание рук молотком','Тяга на бицепс ко лбу']},
+  {name:'Трицепс в кроссовере с V ручкой', category:'руки',
+   alternatives:['Трицепс в кроссовере с канатной рукояткой','Французский жим лёжа']}
+];
+const PROGRAM_LOWER_B = [
+  {name:'Румынская тяга', category:'ноги', alternatives:[]},
+  {name:'Ягодичный мост со штангой', category:'ноги',
+   alternatives:['Ягодичный мост с гантелью']},
+  {name:'Сгибание ног лёжа', category:'ноги',
+   alternatives:['Сгибание ног сидя']},
+  {name:'Разгибание ног в тренажёре', category:'ноги', alternatives:[]},
+  {name:'Подъём на носки сидя', category:'ноги',
+   alternatives:['Подъём на носки стоя','Подъём на носки в тренажёре']},
+  {name:'Сгибание рук молотком', category:'руки',
+   alternatives:['Бицепс в Скотте']},
+  {name:'Французский жим одной гантелью из-за головы', category:'руки',
+   alternatives:['Трицепс в кроссовере с V ручкой','Трицепс в кроссовере с канатной рукояткой']}
+];
+const PROGRAMS = {A: PROGRAM_UPPER_A, B: PROGRAM_UPPER_B, D: PROGRAM_LOWER_A, E: PROGRAM_LOWER_B};
 const ALT_CATEGORY = {
   'Жим ногами':'ноги','Гакк-приседания':'ноги','Болгарские сплит-приседания с гантелями':'ноги',
   'Приседания в Смите':'ноги','Сгибание ног сидя':'ноги','Румынская тяга':'ноги','Ягодичный мост':'ноги',
@@ -1117,12 +1164,18 @@ const ALT_CATEGORY = {
   'Разведение гантелей в наклоне':'плечи','Тяга верхнего блока к лицу':'плечи','Сведение в тренажёре':'грудь',
   'Жим в кроссовере снизу':'грудь','Гиперэкстензия':'спина','Отжимания на брусьях':'руки',
   'Сгибание ног лёжа':'ноги','Сгибание рук молотком':'руки','Бицепс в Скотте':'руки',
-  'Приседания со штангой':'ноги','Французский жим лёжа':'руки'
+  'Приседания со штангой':'ноги','Французский жим лёжа':'руки',
+  'Подтягивания с весом':'спина','Подтягивания обычным хватом':'спина',
+  'Подтягивания нейтральным хватом':'спина',
+  'Тяга верхнего блока нейтральным хватом (широкая ручка)':'спина',
+  'Тяга верхнего блока узким нейтральным хватом':'спина','Фронтальная тяга':'спина',
+  'Обратное разведение рук в кроссовере с верхних блоков':'плечи',
+  'Трицепс в кроссовере с V ручкой':'руки'
 };
-// Общая библиотека упражнений (все уникальные названия из А и Б + альтернативы)
+// Общая библиотека упражнений (все уникальные названия из четырёх программ + альтернативы)
 const EXERCISE_LIBRARY = (function(){
   const map = {};
-  [PROGRAM_A, PROGRAM_B].forEach(function(prog){
+  [PROGRAM_UPPER_A, PROGRAM_UPPER_B, PROGRAM_LOWER_A, PROGRAM_LOWER_B].forEach(function(prog){
     prog.forEach(function(ex){
       map[ex.name] = ex.category;
       ex.alternatives.forEach(function(a){ if(!map[a]) map[a] = ALT_CATEGORY[a] || 'прочее'; });
@@ -1393,10 +1446,26 @@ function loadLocal(){
     state.seededHealth = localStorage.getItem(storageKey('seededHealth')) === '1';
   }catch(e){ console.warn('loadLocal', e); }
 }
-// Банк упражнений: редактируемая копия библиотеки
+// Банк упражнений: редактируемая копия библиотеки; новые базовые названия дополняются без удаления пользовательских
 function getLibrary(){
+  let changed = false;
   if(!state.library){
     state.library = EXERCISE_LIBRARY.map(function(e){ return {name: e.name, category: e.category}; });
+    changed = true;
+  } else {
+    const existing = {};
+    state.library.forEach(function(e){ existing[e.name] = true; });
+    EXERCISE_LIBRARY.forEach(function(e){
+      if(!existing[e.name]){
+        state.library.push({name: e.name, category: e.category});
+        existing[e.name] = true;
+        changed = true;
+      }
+    });
+  }
+  if(changed){
+    state.library.sort(function(a,b){ return a.name.localeCompare(b.name, 'ru'); });
+    pushLibrary();
   }
   return state.library;
 }
@@ -1648,37 +1717,39 @@ window.addEventListener('offline', function(){ state.online = false; updateSyncB
 
 // ===== ПЕРИОДИЗАЦИЯ =====
 const WEEK_TYPE_LABELS = {
-  1: 'Лёгкая неделя (15-16 повторов, 1-2 РИР)',
-  2: 'Средняя неделя (12-14 повторов, 1-2 РИР)',
-  3: 'Тяжёлая неделя (8-10 повторов, отказ)'
+  1: 'Лёгкая (14-16 повторов, RIR 3-4)',
+  2: 'Средняя (11-13 повторов, RIR 2)',
+  3: 'Тяжёлая (8-10 повторов, RIR 0-2)'
 };
+function weekTypeForProgramWeek(week){
+  return week >= 1 && week <= PROGRAM_WEEKS ? Math.floor((week - 1) / 4) + 1 : null;
+}
 function getPeriodization(dateStr){
   const start = new Date(START_DATE + 'T00:00:00');
   const cur = new Date(dateStr + 'T00:00:00');
   const diffDays = Math.floor((cur - start) / DAY_MS);
   const rawWeek = Math.floor(diffDays / 7) + 1;
+  const rawType = weekTypeForProgramWeek(rawWeek);
   const raw = rawWeek < 1
-    ? {weekNumber: rawWeek, notStarted: true, cycleNumber: null, weekInCycle: null, label: '', finished: false}
+    ? {weekNumber: rawWeek, notStarted: true, weekInCycle: null, label: '', finished: false}
     : {
         weekNumber: rawWeek,
-        cycleNumber: Math.ceil(rawWeek / 3),
-        weekInCycle: ((rawWeek - 1) % 3) + 1,
-        finished: rawWeek > 21,
-        label: WEEK_TYPE_LABELS[((rawWeek - 1) % 3) + 1] || ''
+        weekInCycle: rawType,
+        finished: rawWeek > PROGRAM_WEEKS,
+        label: WEEK_TYPE_LABELS[rawType] || ''
       };
-  // Ручной override из Настроек (неделя / цикл / тип недели)
+  // Ручной override из Настроек (неделя / тип недели); старое поле cycle игнорируется
   const ov = (typeof state !== 'undefined' && state.config) ? state.config.programOverride : null;
   if(ov && ov.week){
-    const weekNumber = Math.min(21, Math.max(1, ov.week));
-    const weekInCycle = ov.type || ((weekNumber - 1) % 3) + 1;
+    const weekNumber = Math.min(PROGRAM_WEEKS, Math.max(1, Math.round(ov.week)));
+    const weekInCycle = ov.type || weekTypeForProgramWeek(weekNumber);
     return {
       weekNumber: weekNumber,
-      cycleNumber: ov.cycle || Math.ceil(weekNumber / 3),
       weekInCycle: weekInCycle,
       finished: false, override: true,
       label: WEEK_TYPE_LABELS[weekInCycle] || '',
-      autoWeekNumber: raw.weekNumber, autoCycleNumber: raw.cycleNumber,
-      autoLabel: raw.label, notStarted: raw.notStarted
+      autoWeekNumber: raw.weekNumber,
+      autoLabel: raw.label, notStarted: raw.notStarted, autoFinished: raw.finished
     };
   }
   return raw;
@@ -1691,27 +1762,30 @@ function renderWeekBanner(){
   const manual = (form && form.weekOverride ? ' · выбрана вручную' : '') + (p.override ? ' · задано в Настройках' : '');
   let base;
   if(p.notStarted){
-    base = 'Программа стартует 01.09.2026. ';
+    base = 'Программа стартует 04.01.2027. ';
   } else if(p.finished){
     base = '🏆 Программа завершена! ' + esc(programStatsText()) + '<br>';
   } else {
-    // Два осмысленных переноса по дизайну, а не случайный обрыв строки
-    base = 'Неделя ' + p.weekNumber + ' из 21 · Цикл ' + p.cycleNumber + '<br>';
+    base = 'Неделя ' + p.weekNumber + ' из ' + PROGRAM_WEEKS + ' · ' + esc(wi.label) + '<br>';
   }
   el.innerHTML = '<div class="week-banner' + (p.finished ? ' done' : '') + '">' + base +
-    'Текущая: <b>' + esc(wi.label) + ' (' + esc(wi.reps) + ')</b>' + manual + '</div>';
+    'Параметры: <b>' + esc(wi.reps) + '</b>' + manual + '</div>';
 }
 function programStatsText(){
-  const cA = state.workouts.filter(function(w){ return w.type === 'A'; }).length;
-  const cB = state.workouts.filter(function(w){ return w.type === 'B'; }).length;
-  const cC = state.workouts.filter(function(w){ return w.type === 'C'; }).length;
+  const counts = {A: 0, B: 0, C: 0, D: 0, E: 0};
+  state.workouts.forEach(function(w){
+    if(Object.prototype.hasOwnProperty.call(counts, w.type)) counts[w.type]++;
+  });
   const ms = state.measurements.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; });
   let wTxt = '';
   if(ms.length >= 2){
     const d = (ms[ms.length-1].weight || 0) - (ms[0].weight || 0);
     wTxt = ' Вес: ' + (d >= 0 ? '+' : '') + d.toFixed(1) + ' кг.';
   }
-  return 'Тренировок: А — ' + cA + ', Б — ' + cB + ', свои — ' + cC + '.' + wTxt;
+  const workoutsTxt = ['A','B','C','D','E'].map(function(t){
+    return typeLabel(t) + ' — ' + counts[t];
+  }).join(', ');
+  return 'Тренировок: ' + workoutsTxt + '.' + wTxt;
 }
 
 // ===== МОДАЛЬНЫЕ ОКНА И TOAST =====
@@ -1864,17 +1938,14 @@ function newForm(){
   };
 }
 function buildProgramExercises(type){
-  if(type === 'C') return []; // своя тренировка: пустой список, упражнения выбирает пользователь
-  return PROGRAMS[type].map(function(ex){
-    return {name: ex.name, category: ex.category, isAlternative: false, sets: []};
-  });
+  return []; // любой тип начинается с пустой формы; программа добавляется отдельной кнопкой
 }
-function typeLabel(t){ return t === 'A' ? 'А' : (t === 'B' ? 'Б' : 'Своя'); }
+function typeLabel(t){ return {A:'Верх А', B:'Верх Б', C:'Своя', D:'Низ А', E:'Низ Б'}[t] || t; }
 function setWorkoutType(type){
   if(!form) form = newForm();
   if(form.type === type) return;
-  if(form.exercises.some(function(ex){ return ex.sets.length; })){
-    showConfirm('Сменить тип тренировки?', 'Введённые подходы будут заменены списком «' + typeLabel(type) + '».', 'Сменить', function(){
+  if(form.exercises.length){
+    showConfirm('Сменить тип тренировки?', 'Введённые подходы будут заменены. Список упражнений будет очищен.', 'Сменить', function(){
       form.type = type;
       form.exercises = buildProgramExercises(type);
       scheduleDraftSave();
@@ -1889,15 +1960,15 @@ function setWorkoutType(type){
   renderWorkoutScreen();
 }
 function renderTypeSeg(){
-  document.getElementById('typeA').classList.toggle('active', form && form.type === 'A');
-  document.getElementById('typeB').classList.toggle('active', form && form.type === 'B');
-  document.getElementById('typeC').classList.toggle('active', form && form.type === 'C');
+  ['A','B','C','D','E'].forEach(function(t){
+    document.getElementById('type' + t).classList.toggle('active', form && form.type === t);
+  });
 }
-// --- Ручной выбор недели цикла (переопределяет автоопределение от даты) ---
+// --- Ручной выбор типа недели (переопределяет автоопределение от даты) ---
 function effectiveWeek(){
   if(form && form.weekOverride) return form.weekOverride;
   const p = getPeriodization(form ? form.date : todayStr());
-  return p.weekInCycle || 1;
+  return p.weekInCycle || (p.finished ? 3 : 1);
 }
 function renderWeekSeg(){
   const w = effectiveWeek();
@@ -1915,10 +1986,23 @@ function renderWeekSeg(){
   });
 });
 const WEEK_INFO = {
-  1: {label: 'Лёгкая неделя', reps: '15-16 повторов, 1-2 РИР'},
-  2: {label: 'Средняя неделя', reps: '12-14 повторов, 1-2 РИР'},
-  3: {label: 'Тяжёлая неделя', reps: '8-10 повторов, отказ'}
+  1: {label: 'Лёгкая', reps: '14-16 повторов, RIR 3-4'},
+  2: {label: 'Средняя', reps: '11-13 повторов, RIR 2'},
+  3: {label: 'Тяжёлая', reps: '8-10 повторов, RIR 0-2'}
 };
+function renderLoadProgramButton(){
+  const btn = document.getElementById('loadProgBtn');
+  const prog = form && PROGRAMS[form.type];
+  if(!prog){
+    btn.classList.add('hidden');
+    return;
+  }
+  const names = {};
+  form.exercises.forEach(function(ex){ names[ex.name] = true; });
+  const hasMissing = prog.some(function(ex){ return !names[ex.name]; });
+  btn.textContent = '📋 Подставить программу «' + typeLabel(form.type) + '»';
+  btn.classList.toggle('hidden', !hasMissing);
+}
 function renderWorkoutScreen(){
   if(!form) form = newForm();
   document.getElementById('workoutTitle').textContent =
@@ -1932,6 +2016,7 @@ function renderWorkoutScreen(){
   renderWeekSeg();
   renderWeekBanner();
   renderExercises();
+  renderLoadProgramButton();
 }
 let durationTouched = false; // пользователь вручную вписал длительность — автозаполнение не трогаем
 function renderDuration(){
@@ -1948,7 +2033,7 @@ document.getElementById('workoutDuration').addEventListener('input', function(){
   durationTouched = true;
 });
 function exerciseAlternativesFor(name){
-  for(const t of ['A','B']){
+  for(const t of Object.keys(PROGRAMS)){
     for(const ex of PROGRAMS[t]){
       if(ex.name === name) return ex.alternatives;
       const i = ex.alternatives.indexOf(name);
@@ -2050,6 +2135,7 @@ function renderExercises(){
     frag.appendChild(card);
   });
   wrap.appendChild(frag);
+  renderLoadProgramButton();
 }
 function mkInput(type, value, step, label, onChange){
   const td = document.createElement('td');
@@ -2147,6 +2233,22 @@ function renderTotalVolume(){ /* показатель «общий объём» 
 document.getElementById('typeA').addEventListener('click', function(){ setWorkoutType('A'); });
 document.getElementById('typeB').addEventListener('click', function(){ setWorkoutType('B'); });
 document.getElementById('typeC').addEventListener('click', function(){ setWorkoutType('C'); });
+document.getElementById('typeD').addEventListener('click', function(){ setWorkoutType('D'); });
+document.getElementById('typeE').addEventListener('click', function(){ setWorkoutType('E'); });
+document.getElementById('loadProgBtn').addEventListener('click', function(){
+  const prog = form && PROGRAMS[form.type];
+  if(!prog) return;
+  const names = {};
+  form.exercises.forEach(function(ex){ names[ex.name] = true; });
+  prog.forEach(function(ex){
+    if(names[ex.name]) return;
+    form.exercises.push({name: ex.name, category: ex.category, isAlternative: false, sets: []});
+    names[ex.name] = true;
+  });
+  scheduleDraftSave();
+  closeDropdowns();
+  renderWorkoutScreen();
+});
 document.getElementById('workoutDate').addEventListener('change', function(e){
   form.date = e.target.value || todayStr();
   renderWeekBanner(); scheduleDraftSave();
@@ -2229,6 +2331,39 @@ function editWorkout(id){
   renderWorkoutScreen();
   window.scrollTo(0, 0);
 }
+function hasUnsavedWorkoutDraft(){
+  if(editingWorkoutId) return true;
+  if(form && (form.startTime || (form.note && form.note.trim()) || form.exercises.length)) return true;
+  try{
+    const d = JSON.parse(localStorage.getItem('workoutDraft') || 'null');
+    return !!(d && (d.startTime || (d.note && d.note.trim()) || (d.exercises && d.exercises.length)));
+  }catch(e){ return false; }
+}
+function copyWorkoutToNew(id){
+  const w = state.workouts.find(function(x){ return x.id === id; });
+  if(!w) return;
+  const apply = function(){
+    editingWorkoutId = null;
+    durationTouched = false;
+    form = newForm();
+    form.type = w.type || 'A';
+    form.date = todayStr();
+    form.exercises = JSON.parse(JSON.stringify(w.exercises || []));
+    form.note = w.note || '';
+    clearTimeout(draftTimer);
+    try{
+      localStorage.setItem('workoutDraft', JSON.stringify({
+        type: form.type, date: form.date, exercises: form.exercises,
+        note: form.note, startTime: null, weekOverride: null
+      }));
+    }catch(e){}
+    switchScreen('workout');
+    toast('Тренировка скопирована в новую ✅');
+  };
+  if(hasUnsavedWorkoutDraft()){
+    showConfirm('Скопировать тренировку?', 'Черновик будет перезаписан.', 'Скопировать', apply);
+  } else apply();
+}
 function deleteWorkout(id){
   const w = state.workouts.find(function(x){ return x.id === id; });
   if(!w) return;
@@ -2306,6 +2441,12 @@ function renderHistory(){
     body.innerHTML = html;
     const actions = document.createElement('div');
     actions.className = 'flex mt';
+    actions.style.flexWrap = 'wrap';
+    const copyBtn = document.createElement('button');
+    copyBtn.id = 'copyWktBtn';
+    copyBtn.className = 'btn btn-ghost'; copyBtn.style.flex = '1 0 100%';
+    copyBtn.textContent = '📄 Скопировать в новую';
+    copyBtn.addEventListener('click', function(){ copyWorkoutToNew(w.id); });
     const editBtn = document.createElement('button');
     editBtn.className = 'btn btn-secondary'; editBtn.style.flex = '1';
     editBtn.textContent = '✏️ Редактировать';
@@ -2314,6 +2455,7 @@ function renderHistory(){
     delBtn.className = 'btn btn-danger'; delBtn.style.flex = '1';
     delBtn.textContent = '🗑️ Удалить';
     delBtn.addEventListener('click', function(){ deleteWorkout(w.id); });
+    actions.appendChild(copyBtn);
     actions.appendChild(editBtn);
     actions.appendChild(delBtn);
     body.appendChild(actions);
@@ -3254,20 +3396,24 @@ function renderSettings(){
   // Программа и периодизация
   const ov = state.config.programOverride;
   const autoP = getPeriodization(todayStr());
+  const autoWeek = autoP.autoWeekNumber || autoP.weekNumber;
+  const autoFinished = autoP.autoFinished || (!autoP.notStarted && autoWeek > PROGRAM_WEEKS);
   const autoTxt = autoP.notStarted
-    ? 'авто: старт 01.09.2026'
-    : 'авто: неделя ' + (autoP.autoWeekNumber || autoP.weekNumber) + ' из 21 · цикл ' + (autoP.autoCycleNumber || autoP.cycleNumber) + ' · ' + (autoP.autoLabel || autoP.label || '').split(' (')[0];
+    ? 'авто: старт 04.01.2027'
+    : (autoFinished
+        ? 'авто: программа завершена'
+        : 'авто: неделя ' + autoWeek + ' из ' + PROGRAM_WEEKS + ' · ' + (autoP.autoLabel || autoP.label || '').split(' (')[0]);
+  const manualType = ov ? (ov.type || weekTypeForProgramWeek(ov.week)) : null;
   document.getElementById('programAutoInfo').textContent = ov
-    ? 'Сейчас задано вручную: неделя ' + ov.week + ' · цикл ' + (ov.cycle || Math.ceil(ov.week / 3)) + ' · ' + (WEEK_TYPE_LABELS[ov.type] || '').split(' (')[0] + '. ' + autoTxt + '.'
+    ? 'Сейчас задано вручную: неделя ' + ov.week + ' · ' + (WEEK_TYPE_LABELS[manualType] || '').split(' (')[0] + '. ' + autoTxt + '.'
     : 'Сейчас ' + autoTxt + '. Можно задать вручную ниже.';
-  document.getElementById('progWeek').value = ov ? ov.week : (autoP.weekNumber || '');
-  document.getElementById('progCycle').value = ov ? (ov.cycle || '') : (autoP.cycleNumber || '');
-  renderProgTypeSeg(ov ? ov.type : null);
+  document.getElementById('progWeek').value = ov ? ov.week : (autoWeek >= 1 && autoWeek <= PROGRAM_WEEKS ? autoWeek : '');
+  renderProgTypeSeg(manualType);
   const p = getPeriodization(todayStr());
   const info = document.getElementById('settingsCycleInfo');
-  if(p.notStarted) info.textContent = 'Старт 01.09.2026';
+  if(p.notStarted) info.textContent = 'Старт 04.01.2027';
   else if(p.finished) info.textContent = 'Программа завершена 🏆';
-  else info.textContent = p.weekNumber + '/21 · цикл ' + p.cycleNumber + ' · ' + p.label.split(' ')[0] + (p.override ? ' (вручную)' : '');
+  else info.textContent = p.weekNumber + '/' + PROGRAM_WEEKS + ' · ' + p.label.split(' ')[0] + (p.override ? ' (вручную)' : '');
   updateSyncBadge();
 }
 // --- Программа и периодизация: ручной override ---
@@ -3284,25 +3430,23 @@ function renderProgTypeSeg(t){
     renderProgTypeSeg(progTypeDraft);
   });
 });
-// при смене недели подставляем цикл и тип по умолчанию (если не выбраны вручную)
-  document.getElementById('progWeek').addEventListener('change', function(){
+// при смене недели подставляем тип по умолчанию, если он не выбран вручную
+document.getElementById('progWeek').addEventListener('change', function(){
   const w = num(this.value);
   if(w == null) return;
   const ov = state.config.programOverride;
   if(!ov || ov.week !== w){
-    if(!document.getElementById('progCycle').value) document.getElementById('progCycle').value = Math.ceil(Math.min(21, Math.max(1, w)) / 3);
-    if(progTypeDraft == null) progTypeDraft = ((Math.min(21, Math.max(1, w)) - 1) % 3) + 1;
+    if(progTypeDraft == null) progTypeDraft = weekTypeForProgramWeek(Math.min(PROGRAM_WEEKS, Math.max(1, Math.round(w))));
     renderProgTypeSeg(progTypeDraft);
   }
 });
 document.getElementById('saveProgramBtn').addEventListener('click', function(){
   const w = num(document.getElementById('progWeek').value);
-  if(w == null || w < 1 || w > 21){ toast('Укажите неделю от 1 до 21', 'warning'); return; }
-  const c = num(document.getElementById('progCycle').value);
+  if(w == null || w < 1 || w > PROGRAM_WEEKS){ toast('Укажите неделю от 1 до ' + PROGRAM_WEEKS, 'warning'); return; }
+  const week = Math.round(w);
   state.config.programOverride = {
-    week: Math.round(w),
-    cycle: (c != null && c >= 1 && c <= 7) ? Math.round(c) : Math.ceil(Math.round(w) / 3),
-    type: progTypeDraft || ((Math.round(w) - 1) % 3) + 1
+    week: week,
+    type: progTypeDraft || weekTypeForProgramWeek(week)
   };
   pushConfig();
   renderSettings();
@@ -3727,7 +3871,7 @@ function makeZip(files){ // files: [{name, content(string)}]
 function exportExcel(){
   const weekNames = ['', 'Лёгкая', 'Средняя', 'Тяжёлая'];
   // Лист 1: Тренировки
-  const shWorkouts = [['Дата','Тип','Неделя цикла','Длительность (мин)','Упражнений','Подходов','Примечание']];
+  const shWorkouts = [['Дата','Тип','Тип недели','Длительность (мин)','Упражнений','Подходов','Примечание']];
   sortedWorkouts().reverse().forEach(function(w){
     const sets = (w.exercises || []).reduce(function(s, ex){ return s + (ex.sets || []).length; }, 0);
     shWorkouts.push([w.date, typeLabel(w.type), weekNames[w.weekCycle] || '',
