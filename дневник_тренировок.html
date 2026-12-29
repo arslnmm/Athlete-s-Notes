@@ -501,6 +501,54 @@ header.app-header h1{font-size:18px;font-weight:500;display:flex;align-items:cen
 textarea{resize:vertical;min-height:70px}
 .readme-box{font-size:13px;color:var(--text-secondary);line-height:1.6;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word}
 .readme-box b{color:var(--accent)}
+
+/* Закрытые вложенные экраны не должны увеличивать ширину документа */
+.sub-screen{display:none}
+.sub-screen.open{display:block}
+
+/* Действия тренировки: одинаковые по ширине и высоте кнопки */
+#workoutActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+#workoutActions.single{grid-template-columns:minmax(0,1fr)}
+#workoutActions>#addExWrap{display:flex;min-width:0}
+#workoutActions .btn{height:100%;min-width:0;padding:10px 12px;line-height:1.3;white-space:normal;text-align:center}
+@media (max-width:520px){
+  #workoutActions .btn{padding:10px 8px;gap:6px;font-size:14px}
+}
+
+/* Сравнение замеров: таблица на ПК, карточки на телефоне */
+.meas-mobile{display:none}
+.meas-mobile-dates{font-size:13px;line-height:1.55;color:var(--text-secondary);margin-bottom:10px}
+.meas-cmp-card{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:rgba(255,255,255,0.025)}
+.meas-cmp-card:last-child{margin-bottom:0}
+.meas-cmp-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.meas-cmp-name{font-size:14px;font-weight:500;min-width:0}
+.meas-cmp-current{font-size:18px;font-weight:600;color:var(--accent);white-space:nowrap}
+.meas-cmp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.meas-cmp-cell{background:var(--bg-card);border-radius:8px;padding:7px 9px;min-width:0}
+.meas-cmp-cell>span{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:2px}
+.meas-cmp-cell>b{font-size:14px;font-weight:500}
+@media (max-width:640px){
+  #measCompare{max-height:none;overflow:visible;margin:0;padding:0}
+  #measCompare .meas-desktop{display:none}
+  #measCompare .meas-mobile{display:block}
+}
+
+/* Редактор шаблонов тренировок */
+.program-template-note{font-size:13px;line-height:1.5;color:var(--text-secondary);margin-bottom:12px}
+.program-ex-item{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;background:rgba(255,255,255,0.025)}
+.program-ex-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.program-ex-num{font-size:13px;color:var(--accent);font-weight:600}
+.program-ex-controls{display:flex;gap:4px}
+.program-ex-controls .icon-btn{min-width:44px;min-height:44px}
+.program-ex-fields{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px}
+.program-ex-alts{margin-top:10px;margin-bottom:0}
+.program-ex-alts input{font-size:14px}
+.program-template-actions{border-top:1px solid var(--border);padding-top:14px;margin-top:14px}
+.program-template-status{min-height:20px;margin-top:10px;font-size:13px;color:var(--text-secondary)}
+@media (max-width:520px){
+  .program-ex-fields{grid-template-columns:1fr;gap:0}
+  .program-ex-item{padding:10px}
+}
 </style>
 <base target="_blank">
 </head>
@@ -545,9 +593,9 @@ textarea{resize:vertical;min-height:70px}
       <div class="seg" role="tablist" aria-label="Тип тренировки">
         <button id="typeA" role="tab">Верх А</button>
         <button id="typeB" role="tab">Верх Б</button>
-        <button id="typeC" role="tab">Своя</button>
         <button id="typeD" role="tab">Низ А</button>
         <button id="typeE" role="tab">Низ Б</button>
+        <button id="typeC" role="tab">Своя</button>
       </div>
       <label style="margin-top:-4px">Тип недели (периодизация)</label>
       <div class="seg" role="tablist" aria-label="Тип недели" style="margin-top:2px">
@@ -570,11 +618,11 @@ textarea{resize:vertical;min-height:70px}
 
     <div id="exerciseList"></div>
 
-    <div class="row-2">
+    <div class="row-2" id="workoutActions">
       <div class="dropdown" id="addExWrap">
         <button class="btn btn-secondary btn-block" id="addExBtn">➕ Добавить упражнение</button>
       </div>
-      <button class="btn btn-secondary btn-block" id="loadProgBtn">📋 Подставить программу</button>
+      <button class="btn btn-secondary btn-block" id="loadProgBtn" aria-label="Подставить программу тренировки">📋 Подставить программу</button>
     </div>
 
     <div class="field mt">
@@ -594,9 +642,9 @@ textarea{resize:vertical;min-height:70px}
         <option value="">Все типы</option>
         <option value="A">Верх А</option>
         <option value="B">Верх Б</option>
-        <option value="C">Своя</option>
         <option value="D">Низ А</option>
         <option value="E">Низ Б</option>
+        <option value="C">Своя</option>
       </select>
       <input type="date" id="histFilterDate" aria-label="Фильтр по дате">
       <button class="btn btn-ghost" id="histFilterReset">Сброс</button>
@@ -777,6 +825,7 @@ textarea{resize:vertical;min-height:70px}
         <input type="date" id="suppDate" aria-label="Дата приёма БАДов">
         <button class="icon-btn" id="suppDayNext" aria-label="Следующий день">›</button>
       </div>
+      <button class="btn btn-ghost btn-block mt" id="suppCopyBtn">📋 Скопировать БАДы из другого дня</button>
       <div class="mt" id="suppDayList"></div>
       <div class="calc-preview hidden" id="suppDaySummary"></div>
     </div>
@@ -837,6 +886,23 @@ textarea{resize:vertical;min-height:70px}
       <div class="field" style="margin-bottom:8px"><label for="dynSelect">Показатель</label><select id="dynSelect"></select></div>
       <div class="table-wrap" id="dynTable"></div>
     </div>
+
+    <!-- Панель копирования приёмов БАДов -->
+    <div class="modal-overlay" id="suppCopyOverlay" role="dialog" aria-modal="true" aria-labelledby="suppCopyTitle">
+      <div class="modal-card" style="max-width:360px">
+        <div class="modal-title" id="suppCopyTitle">Скопировать БАДы</div>
+        <div class="modal-text">Перенести все приёмы с количеством и временем из выбранного дня в <b id="suppCopyTargetDate"></b>. Существующие записи за этот день останутся.</div>
+        <div class="field">
+          <label for="suppCopySourceDate">Дата-источник</label>
+          <input type="date" id="suppCopySourceDate">
+        </div>
+        <div class="modal-actions" style="justify-content:stretch;flex-direction:column">
+          <button class="btn btn-secondary btn-block" id="suppCopyYesterdayBtn">📋 Взять вчерашний день</button>
+          <button class="btn btn-primary btn-block mt" id="suppCopyConfirmBtn">Скопировать</button>
+          <button class="btn btn-ghost btn-block mt" id="suppCopyCancelBtn">Отмена</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ===== ЭКРАН: НАСТРОЙКИ ===== -->
@@ -864,6 +930,13 @@ textarea{resize:vertical;min-height:70px}
         <span class="mi-ico">🏋️</span>
         <span class="mi-text">Банк упражнений
           <span class="mi-sub">Упражнения и категории для тренировок</span>
+        </span>
+        <span class="mi-arrow">›</span>
+      </button>
+      <button class="menu-item" id="openSubPrograms">
+        <span class="mi-ico">📋</span>
+        <span class="mi-text">Шаблоны тренировок
+          <span class="mi-sub">Упражнения, порядок и альтернативы</span>
         </span>
         <span class="mi-arrow">›</span>
       </button>
@@ -997,6 +1070,30 @@ service cloud.firestore {
           </div>
         </div>
         <button class="btn btn-secondary btn-block mt" id="bankAddBtn">➕ Добавить в банк</button>
+      </div>
+    </div>
+
+    <!-- Вложенный экран: шаблоны тренировок -->
+    <div class="sub-screen" id="subProgramTemplates" role="dialog" aria-modal="true" aria-label="Шаблоны тренировок">
+      <div class="sub-inner">
+        <div class="sub-header">
+          <button class="sub-back" id="subProgramTemplatesBack" aria-label="Назад в настройки">‹</button>
+          <span class="sub-title">📋 Шаблоны тренировок</span>
+        </div>
+        <div class="program-template-note">Изменения применяются только к кнопке «Подставить программу» и списку альтернатив. Сохранённые тренировки и текущий черновик не меняются.</div>
+        <div class="seg" role="tablist" aria-label="Шаблон тренировки">
+          <button type="button" id="programTabA" role="tab">Верх А</button>
+          <button type="button" id="programTabB" role="tab">Верх Б</button>
+          <button type="button" id="programTabD" role="tab">Низ А</button>
+          <button type="button" id="programTabE" role="tab">Низ Б</button>
+        </div>
+        <div id="programTemplateList"></div>
+        <button class="btn btn-secondary btn-block" id="programAddExerciseBtn">➕ Добавить упражнение</button>
+        <div class="program-template-actions">
+          <button class="btn btn-primary btn-block" id="programSaveTemplateBtn">💾 Сохранить шаблон</button>
+          <button class="btn btn-ghost btn-block mt" id="programResetTemplateBtn">Вернуть стандартный шаблон</button>
+          <div class="program-template-status" id="programTemplateStatus" role="status"></div>
+        </div>
       </div>
     </div>
 
@@ -1390,6 +1487,49 @@ const state = {
   labs: [],                  // анализы: {id, date, lab, note, photos:[dataURL], tests:[...]}
   seededHealth: false
 };
+// Пользовательские шаблоны хранятся отдельно в config; история и черновики не мигрируются
+function cloneProgramTemplate(prog){
+  return (Array.isArray(prog) ? prog : []).map(function(ex){
+    return {
+      name: String(ex.name || ''),
+      category: String(ex.category || 'прочее'),
+      alternatives: (Array.isArray(ex.alternatives) ? ex.alternatives : []).map(function(a){ return String(a); })
+    };
+  });
+}
+function isValidProgramTemplate(prog){
+  return Array.isArray(prog) && prog.every(function(ex){
+    return ex && typeof ex.name === 'string' && ex.name.trim() &&
+      typeof ex.category === 'string' && Array.isArray(ex.alternatives) &&
+      ex.alternatives.every(function(a){ return typeof a === 'string'; });
+  });
+}
+function getProgram(type){
+  const custom = state.config && state.config.programTemplates && state.config.programTemplates[type];
+  if(isValidProgramTemplate(custom)) return custom;
+  return PROGRAMS[type] || null;
+}
+function addProgramTemplateToLibrary(prog){
+  const lib = getLibrary();
+  let changed = false;
+  function hasName(name){ return lib.some(function(e){ return e.name === name; }); }
+  prog.forEach(function(ex){
+    if(!hasName(ex.name)){
+      lib.push({name: ex.name, category: ex.category});
+      changed = true;
+    }
+    ex.alternatives.forEach(function(a){
+      if(!hasName(a)){
+        lib.push({name: a, category: ALT_CATEGORY[a] || ex.category || 'прочее'});
+        changed = true;
+      }
+    });
+  });
+  if(changed){
+    lib.sort(function(a,b){ return a.name.localeCompare(b.name, 'ru'); });
+    pushLibrary();
+  }
+}
 // Текущая форма тренировки
 let form = null; // {id, type, date, exercises:[], note, startTime, duration, weekCycle}
 let editingWorkoutId = null;
@@ -1782,7 +1922,7 @@ function programStatsText(){
     const d = (ms[ms.length-1].weight || 0) - (ms[0].weight || 0);
     wTxt = ' Вес: ' + (d >= 0 ? '+' : '') + d.toFixed(1) + ' кг.';
   }
-  const workoutsTxt = ['A','B','C','D','E'].map(function(t){
+  const workoutsTxt = ['A','B','D','E','C'].map(function(t){
     return typeLabel(t) + ' — ' + counts[t];
   }).join(', ');
   return 'Тренировок: ' + workoutsTxt + '.' + wTxt;
@@ -1960,7 +2100,7 @@ function setWorkoutType(type){
   renderWorkoutScreen();
 }
 function renderTypeSeg(){
-  ['A','B','C','D','E'].forEach(function(t){
+  ['A','B','D','E','C'].forEach(function(t){
     document.getElementById('type' + t).classList.toggle('active', form && form.type === t);
   });
 }
@@ -1992,16 +2132,19 @@ const WEEK_INFO = {
 };
 function renderLoadProgramButton(){
   const btn = document.getElementById('loadProgBtn');
-  const prog = form && PROGRAMS[form.type];
-  if(!prog){
-    btn.classList.add('hidden');
-    return;
+  const actions = document.getElementById('workoutActions');
+  const prog = form && getProgram(form.type);
+  let visible = false;
+  if(prog){
+    const names = {};
+    form.exercises.forEach(function(ex){ names[ex.name] = true; });
+    visible = prog.some(function(ex){ return !names[ex.name]; });
+    btn.textContent = '📋 Подставить «' + typeLabel(form.type) + '»';
+    btn.setAttribute('aria-label', 'Подставить программу «' + typeLabel(form.type) + '»');
+    btn.title = 'Подставить программу «' + typeLabel(form.type) + '»';
   }
-  const names = {};
-  form.exercises.forEach(function(ex){ names[ex.name] = true; });
-  const hasMissing = prog.some(function(ex){ return !names[ex.name]; });
-  btn.textContent = '📋 Подставить программу «' + typeLabel(form.type) + '»';
-  btn.classList.toggle('hidden', !hasMissing);
+  btn.classList.toggle('hidden', !visible);
+  actions.classList.toggle('single', !visible);
 }
 function renderWorkoutScreen(){
   if(!form) form = newForm();
@@ -2034,7 +2177,8 @@ document.getElementById('workoutDuration').addEventListener('input', function(){
 });
 function exerciseAlternativesFor(name){
   for(const t of Object.keys(PROGRAMS)){
-    for(const ex of PROGRAMS[t]){
+    const prog = getProgram(t) || [];
+    for(const ex of prog){
       if(ex.name === name) return ex.alternatives;
       const i = ex.alternatives.indexOf(name);
       if(i !== -1){
@@ -2207,8 +2351,8 @@ function buildExercisePanel(onPick, currentEx){
   return panel;
 }
 function categoryOf(name){
-  const f = EXERCISE_LIBRARY.find(function(e){ return e.name === name; });
-  return f ? f.category : 'прочее';
+  const f = getLibrary().find(function(e){ return e.name === name; });
+  return f ? f.category : (ALT_CATEGORY[name] || 'прочее');
 }
 document.addEventListener('click', function(e){
   if(openDropdown && !e.target.closest('.dropdown-panel') && !e.target.closest('.ex-card') && !e.target.closest('#addExWrap')){
@@ -2236,7 +2380,7 @@ document.getElementById('typeC').addEventListener('click', function(){ setWorkou
 document.getElementById('typeD').addEventListener('click', function(){ setWorkoutType('D'); });
 document.getElementById('typeE').addEventListener('click', function(){ setWorkoutType('E'); });
 document.getElementById('loadProgBtn').addEventListener('click', function(){
-  const prog = form && PROGRAMS[form.type];
+  const prog = form && getProgram(form.type);
   if(!prog) return;
   const names = {};
   form.exercises.forEach(function(ex){ names[ex.name] = true; });
@@ -2580,27 +2724,44 @@ function cmpCell(last, ref, isWaist){
 }
 function renderMeasurements(){
   const ms = sortedMeasurements();
-  // Таблица сравнения
+  // Сравнение: таблица на ПК и карточки без боковой прокрутки на телефоне
   const cmp = document.getElementById('measCompare');
   if(ms.length === 0){
     cmp.innerHTML = '<div class="muted" style="padding:12px 0">Нет данных для сравнения</div>';
   } else {
     const first = ms[0], last = ms[ms.length - 1], prev = ms.length > 1 ? ms[ms.length - 2] : null;
-    let html = '<table class="data"><thead><tr><th>Параметр</th><th>Первый<br>' + esc(fmtDate(first.date)) + '</th>' +
+    let desktop = '<div class="meas-desktop"><table class="data"><thead><tr><th>Параметр</th><th>Первый<br>' + esc(fmtDate(first.date)) + '</th>' +
       '<th>Предыд.<br>' + (prev ? esc(fmtDate(prev.date)) : '—') + '</th>' +
       '<th>Последний<br>' + esc(fmtDate(last.date)) + '</th>' +
       '<th>Δ пред.</th><th>Δ старт</th></tr></thead><tbody>';
+    let mobile = '<div class="meas-mobile"><div class="meas-mobile-dates">Последний: <b>' + esc(fmtDate(last.date)) + '</b><br>' +
+      'Предыдущий: ' + (prev ? esc(fmtDate(prev.date)) : '—') + ' · Первый: ' + esc(fmtDate(first.date)) + '</div>';
     MEASURE_FIELDS.forEach(function(f){
       const isWaist = f.key === 'waist';
-      html += '<tr><td>' + esc(f.label.replace(/ \((кг|см)\)/, '')) + '</td>' +
-        '<td>' + (first[f.key] != null ? first[f.key] : '—') + '</td>' +
-        '<td>' + (prev && prev[f.key] != null ? prev[f.key] : '—') + '</td>' +
-        '<td><b>' + (last[f.key] != null ? last[f.key] : '—') + '</b></td>' +
-        '<td>' + (prev ? cmpCell(last[f.key], prev[f.key], isWaist) : '<span class="cmp-neutral">—</span>') + '</td>' +
-        '<td>' + cmpCell(last[f.key], first[f.key], isWaist) + '</td></tr>';
+      const name = f.label.replace(/ \((кг|см)\)/, '');
+      const unitMatch = f.label.match(/\((кг|см)\)/);
+      const unit = unitMatch ? unitMatch[1] : '';
+      const firstVal = first[f.key] != null ? first[f.key] : '—';
+      const prevVal = prev && prev[f.key] != null ? prev[f.key] : '—';
+      const lastVal = last[f.key] != null ? last[f.key] : '—';
+      const deltaPrev = prev ? cmpCell(last[f.key], prev[f.key], isWaist) : '<span class="cmp-neutral">—</span>';
+      const deltaStart = cmpCell(last[f.key], first[f.key], isWaist);
+      desktop += '<tr><td>' + esc(name) + '</td>' +
+        '<td>' + firstVal + '</td><td>' + prevVal + '</td>' +
+        '<td><b>' + lastVal + '</b></td><td>' + deltaPrev + '</td><td>' + deltaStart + '</td></tr>';
+      mobile += '<div class="meas-cmp-card"><div class="meas-cmp-head">' +
+        '<span class="meas-cmp-name">' + esc(name) + '</span>' +
+        '<span class="meas-cmp-current">' + lastVal + (last[f.key] != null && unit ? ' ' + unit : '') + '</span></div>' +
+        '<div class="meas-cmp-grid">' +
+        '<div class="meas-cmp-cell"><span>Предыдущий</span><b>' + prevVal + '</b></div>' +
+        '<div class="meas-cmp-cell"><span>Первый</span><b>' + firstVal + '</b></div>' +
+        '<div class="meas-cmp-cell"><span>Δ пред.</span><b>' + deltaPrev + '</b></div>' +
+        '<div class="meas-cmp-cell"><span>Δ старт</span><b>' + deltaStart + '</b></div>' +
+        '</div></div>';
     });
-    html += '</tbody></table>';
-    cmp.innerHTML = html;
+    desktop += '</tbody></table></div>';
+    mobile += '</div>';
+    cmp.innerHTML = desktop + mobile;
   }
   // История замеров
   const hist = document.getElementById('measHistory');
@@ -3459,6 +3620,237 @@ document.getElementById('resetProgramBtn').addEventListener('click', function(){
   renderSettings();
   toast('Вернуто автоопределение по дате ✅');
 });
+// --- Редактор шаблонов тренировок ---
+const PROGRAM_EDITOR_TYPES = ['A','B','D','E'];
+let programEditorType = 'A';
+const programEditorDrafts = {};
+const programEditorDirty = {};
+function currentProgramEditorDraft(){
+  if(!programEditorDrafts[programEditorType]){
+    programEditorDrafts[programEditorType] = cloneProgramTemplate(getProgram(programEditorType) || []);
+    programEditorDirty[programEditorType] = false;
+  }
+  return programEditorDrafts[programEditorType];
+}
+function hasCustomProgramTemplate(type){
+  const custom = state.config.programTemplates && state.config.programTemplates[type];
+  return isValidProgramTemplate(custom);
+}
+function renderProgramTemplateStatus(){
+  const el = document.getElementById('programTemplateStatus');
+  el.textContent = (programEditorDirty[programEditorType] ? 'Есть несохранённые изменения. ' : '') +
+    (hasCustomProgramTemplate(programEditorType) ? 'Используется пользовательский шаблон.' : 'Используется стандартный шаблон.');
+}
+function markProgramEditorDirty(){
+  programEditorDirty[programEditorType] = true;
+  renderProgramTemplateStatus();
+}
+function renderProgramTemplateEditor(){
+  const draft = currentProgramEditorDraft();
+  PROGRAM_EDITOR_TYPES.forEach(function(t){
+    const b = document.getElementById('programTab' + t);
+    b.classList.toggle('active', t === programEditorType);
+    b.setAttribute('aria-selected', t === programEditorType ? 'true' : 'false');
+  });
+  const wrap = document.getElementById('programTemplateList');
+  wrap.innerHTML = '';
+  if(!draft.length){
+    const empty = document.createElement('div');
+    empty.className = 'muted';
+    empty.style.padding = '12px 0';
+    empty.textContent = 'В шаблоне пока нет упражнений. Добавьте первое ниже.';
+    wrap.appendChild(empty);
+  }
+  draft.forEach(function(ex, idx){
+    const item = document.createElement('div');
+    item.className = 'program-ex-item';
+    const head = document.createElement('div');
+    head.className = 'program-ex-head';
+    const numEl = document.createElement('span');
+    numEl.className = 'program-ex-num';
+    numEl.textContent = 'Упражнение ' + (idx + 1);
+    head.appendChild(numEl);
+    const controls = document.createElement('div');
+    controls.className = 'program-ex-controls';
+    function icon(text, label, fn, disabled){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'icon-btn';
+      b.textContent = text;
+      b.setAttribute('aria-label', label);
+      b.disabled = !!disabled;
+      if(disabled){ b.style.opacity = '.35'; b.style.cursor = 'default'; }
+      b.addEventListener('click', fn);
+      controls.appendChild(b);
+    }
+    icon('↑', 'Переместить упражнение вверх', function(){
+      if(idx === 0) return;
+      const tmp = draft[idx - 1]; draft[idx - 1] = draft[idx]; draft[idx] = tmp;
+      markProgramEditorDirty(); renderProgramTemplateEditor();
+    }, idx === 0);
+    icon('↓', 'Переместить упражнение вниз', function(){
+      if(idx === draft.length - 1) return;
+      const tmp = draft[idx + 1]; draft[idx + 1] = draft[idx]; draft[idx] = tmp;
+      markProgramEditorDirty(); renderProgramTemplateEditor();
+    }, idx === draft.length - 1);
+    icon('🗑️', 'Удалить упражнение из шаблона', function(){
+      showConfirm('Удалить из шаблона?', 'Удалить «' + (ex.name.trim() || 'Новое упражнение') + '»? Изменение вступит в силу после сохранения шаблона.', 'Удалить', function(){
+        draft.splice(idx, 1);
+        markProgramEditorDirty(); renderProgramTemplateEditor();
+      });
+    }, false);
+    head.appendChild(controls);
+    item.appendChild(head);
+
+    const fields = document.createElement('div');
+    fields.className = 'program-ex-fields';
+    const nameField = document.createElement('div');
+    nameField.className = 'field';
+    nameField.style.margin = '0';
+    const nameLabel = document.createElement('label');
+    nameLabel.textContent = 'Название';
+    nameLabel.htmlFor = 'programName' + programEditorType + '_' + idx;
+    const nameInp = document.createElement('input');
+    nameInp.type = 'text';
+    nameInp.id = nameLabel.htmlFor;
+    nameInp.value = ex.name;
+    nameInp.placeholder = 'Название упражнения';
+    nameInp.setAttribute('data-program-name', String(idx));
+    nameInp.addEventListener('input', function(){ ex.name = this.value; markProgramEditorDirty(); });
+    nameField.appendChild(nameLabel); nameField.appendChild(nameInp);
+    fields.appendChild(nameField);
+
+    const catField = document.createElement('div');
+    catField.className = 'field';
+    catField.style.margin = '0';
+    const catLabel = document.createElement('label');
+    catLabel.textContent = 'Категория';
+    catLabel.htmlFor = 'programCat' + programEditorType + '_' + idx;
+    const catSel = document.createElement('select');
+    catSel.id = catLabel.htmlFor;
+    catSel.setAttribute('aria-label', 'Категория упражнения ' + (idx + 1));
+    CATEGORY_ORDER.forEach(function(c){
+      const o = document.createElement('option');
+      o.value = c; o.textContent = c;
+      if(c === ex.category) o.selected = true;
+      catSel.appendChild(o);
+    });
+    if(CATEGORY_ORDER.indexOf(ex.category) === -1){
+      const o = document.createElement('option');
+      o.value = ex.category; o.textContent = ex.category; o.selected = true;
+      catSel.appendChild(o);
+    }
+    catSel.addEventListener('change', function(){ ex.category = this.value; markProgramEditorDirty(); });
+    catField.appendChild(catLabel); catField.appendChild(catSel);
+    fields.appendChild(catField);
+    item.appendChild(fields);
+
+    const altField = document.createElement('div');
+    altField.className = 'field program-ex-alts';
+    const altLabel = document.createElement('label');
+    altLabel.textContent = 'Альтернативы (через запятую)';
+    altLabel.htmlFor = 'programAlt' + programEditorType + '_' + idx;
+    const altInp = document.createElement('input');
+    altInp.type = 'text';
+    altInp.id = altLabel.htmlFor;
+    altInp.value = ex.alternatives.join(', ');
+    altInp.placeholder = 'Например: Жим ногами, Приседания в Смите';
+    altInp.addEventListener('input', function(){
+      ex.alternatives = this.value.split(',').map(function(a){ return a.trim(); }).filter(function(a){ return !!a; });
+      markProgramEditorDirty();
+    });
+    altField.appendChild(altLabel); altField.appendChild(altInp);
+    item.appendChild(altField);
+    wrap.appendChild(item);
+  });
+  renderProgramTemplateStatus();
+}
+PROGRAM_EDITOR_TYPES.forEach(function(t){
+  document.getElementById('programTab' + t).addEventListener('click', function(){
+    currentProgramEditorDraft();
+    programEditorType = t;
+    renderProgramTemplateEditor();
+  });
+});
+document.getElementById('programAddExerciseBtn').addEventListener('click', function(){
+  const draft = currentProgramEditorDraft();
+  draft.push({name: '', category: 'прочее', alternatives: []});
+  markProgramEditorDirty();
+  renderProgramTemplateEditor();
+  const inp = document.querySelector('[data-program-name="' + (draft.length - 1) + '"]');
+  if(inp){ inp.focus(); inp.scrollIntoView({behavior: 'smooth', block: 'center'}); }
+});
+document.getElementById('programSaveTemplateBtn').addEventListener('click', function(){
+  const type = programEditorType;
+  const draft = currentProgramEditorDraft();
+  const names = {};
+  for(let i = 0; i < draft.length; i++){
+    const ex = draft[i];
+    ex.name = ex.name.trim();
+    if(!ex.name){
+      toast('Заполните название упражнения ' + (i + 1), 'warning');
+      const emptyInp = document.querySelector('[data-program-name="' + i + '"]');
+      if(emptyInp) emptyInp.focus();
+      return;
+    }
+    const key = ex.name.toLowerCase();
+    if(names[key]){
+      toast('В шаблоне повторяется «' + ex.name + '»', 'warning');
+      const dupInp = document.querySelector('[data-program-name="' + i + '"]');
+      if(dupInp) dupInp.focus();
+      return;
+    }
+    names[key] = true;
+    ex.category = ex.category || 'прочее';
+    const altNames = {};
+    ex.alternatives = ex.alternatives.map(function(a){ return a.trim(); }).filter(function(a){
+      if(!a || a.toLowerCase() === key) return false;
+      const altKey = a.toLowerCase();
+      if(altNames[altKey]) return false;
+      altNames[altKey] = true;
+      return true;
+    });
+  }
+  const clean = cloneProgramTemplate(draft);
+  if(!state.config.programTemplates || typeof state.config.programTemplates !== 'object' || Array.isArray(state.config.programTemplates)){
+    state.config.programTemplates = {};
+  }
+  if(JSON.stringify(clean) === JSON.stringify(cloneProgramTemplate(PROGRAMS[type]))){
+    delete state.config.programTemplates[type];
+  } else {
+    state.config.programTemplates[type] = clean;
+  }
+  if(!Object.keys(state.config.programTemplates).length) delete state.config.programTemplates;
+  addProgramTemplateToLibrary(clean);
+  pushConfig();
+  programEditorDrafts[type] = cloneProgramTemplate(clean);
+  programEditorDirty[type] = false;
+  renderProgramTemplateEditor();
+  if(form) renderLoadProgramButton();
+  toast('Шаблон «' + typeLabel(type) + '» сохранён ✅');
+});
+document.getElementById('programResetTemplateBtn').addEventListener('click', function(){
+  const type = programEditorType;
+  showConfirm('Вернуть стандартный шаблон?', 'Пользовательские изменения для «' + typeLabel(type) + '» будут удалены. История тренировок не изменится.', 'Вернуть', function(){
+    if(state.config.programTemplates) delete state.config.programTemplates[type];
+    if(state.config.programTemplates && !Object.keys(state.config.programTemplates).length) delete state.config.programTemplates;
+    programEditorDrafts[type] = cloneProgramTemplate(PROGRAMS[type]);
+    programEditorDirty[type] = false;
+    pushConfig();
+    renderProgramTemplateEditor();
+    if(form) renderLoadProgramButton();
+    toast('Стандартный шаблон восстановлен ✅');
+  });
+});
+document.getElementById('openSubPrograms').addEventListener('click', function(){
+  currentProgramEditorDraft();
+  renderProgramTemplateEditor();
+  openSub('subProgramTemplates');
+});
+document.getElementById('subProgramTemplatesBack').addEventListener('click', function(){
+  document.getElementById('subProgramTemplates').classList.remove('open');
+  renderSettings();
+});
 // --- Вложенные экраны Настроек ---
 function openSub(id){
   renderSettings();
@@ -4207,6 +4599,45 @@ document.getElementById('suppDate').addEventListener('change', function(){
   suppViewDate = this.value || todayStr();
   resetSuppForm(); renderSuppDay();
 });
+
+// --- Копирование приёмов БАДов из другого дня ---
+const suppCopyOverlay = document.getElementById('suppCopyOverlay');
+document.getElementById('suppCopyBtn').addEventListener('click', function(){
+  document.getElementById('suppCopyTargetDate').textContent = fmtDate(suppViewDate);
+  document.getElementById('suppCopySourceDate').value = shiftDate(suppViewDate, -1);
+  suppCopyOverlay.classList.add('open');
+  setTimeout(function(){ document.getElementById('suppCopySourceDate').focus(); }, 0);
+});
+document.getElementById('suppCopyCancelBtn').addEventListener('click', function(){
+  suppCopyOverlay.classList.remove('open');
+});
+suppCopyOverlay.addEventListener('click', function(e){
+  if(e.target === this) this.classList.remove('open');
+});
+document.getElementById('suppCopyYesterdayBtn').addEventListener('click', function(){
+  document.getElementById('suppCopySourceDate').value = shiftDate(suppViewDate, -1);
+  doCopySupplements();
+});
+document.getElementById('suppCopyConfirmBtn').addEventListener('click', doCopySupplements);
+function doCopySupplements(){
+  const src = document.getElementById('suppCopySourceDate').value;
+  if(!src){ toast('Выберите дату-источник', 'warning'); return; }
+  if(src === suppViewDate){ toast('Источник и цель совпадают', 'warning'); return; }
+  const srcDay = state.suppDays.find(function(d){ return d.date === src; });
+  if(!srcDay || !Array.isArray(srcDay.items) || !srcDay.items.length){
+    toast('За ' + fmtDate(src) + ' нет приёмов БАДов', 'warning'); return;
+  }
+  const target = getSuppDay(suppViewDate);
+  srcDay.items.forEach(function(it){
+    target.items.push({id: uid(), suppName: it.suppName, qty: it.qty, time: it.time || ''});
+  });
+  saveSuppDay(target);
+  suppCopyOverlay.classList.remove('open');
+  const copyY = window.scrollY;
+  renderSuppDay();
+  window.scrollTo(0, copyY);
+  toast('Скопировано приёмов: ' + srcDay.items.length + ' ✅');
+}
 (function(){
   const t = new Date();
   document.getElementById('suppTime').value = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
