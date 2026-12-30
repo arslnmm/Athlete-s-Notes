@@ -177,6 +177,7 @@ label{display:block;font-size:13px;color:var(--text-muted);margin:0 0 6px 2px}
   transition:all .25s ease;
 }
 .seg button.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.seg-cycle{display:block;margin-top:1px;font-size:11px;line-height:1.2;font-weight:400;white-space:nowrap}
 
 /* ---------- Баннер периодизации ---------- */
 .week-banner{
@@ -511,6 +512,8 @@ textarea{resize:vertical;min-height:70px}
 #workoutActions.single{grid-template-columns:minmax(0,1fr)}
 #workoutActions>#addExWrap{display:flex;min-width:0}
 #workoutActions .btn{height:100%;min-width:0;padding:10px 12px;line-height:1.3;white-space:normal;text-align:center}
+#loadProgBtn{flex-direction:column;gap:2px}
+#loadProgBtn .load-prog-type{display:block;margin-top:2px;font-size:12px;line-height:1.2;font-weight:500;white-space:nowrap}
 @media (max-width:520px){
   #workoutActions .btn{padding:10px 8px;gap:6px;font-size:14px}
 }
@@ -591,10 +594,10 @@ textarea{resize:vertical;min-height:70px}
 
     <div class="card">
       <div class="seg" role="tablist" aria-label="Тип тренировки">
-        <button id="typeA" role="tab">Верх А</button>
-        <button id="typeB" role="tab">Верх Б</button>
-        <button id="typeD" role="tab">Низ А</button>
-        <button id="typeE" role="tab">Низ Б</button>
+        <button id="typeA" role="tab" aria-label="Верх, цикл А">Верх<span class="seg-cycle">цикл А</span></button>
+        <button id="typeB" role="tab" aria-label="Верх, цикл Б">Верх<span class="seg-cycle">цикл Б</span></button>
+        <button id="typeD" role="tab" aria-label="Низ, цикл А">Низ<span class="seg-cycle">цикл А</span></button>
+        <button id="typeE" role="tab" aria-label="Низ, цикл Б">Низ<span class="seg-cycle">цикл Б</span></button>
         <button id="typeC" role="tab">Своя</button>
       </div>
       <label style="margin-top:-4px">Тип недели (периодизация)</label>
@@ -622,7 +625,7 @@ textarea{resize:vertical;min-height:70px}
       <div class="dropdown" id="addExWrap">
         <button class="btn btn-secondary btn-block" id="addExBtn">➕ Добавить упражнение</button>
       </div>
-      <button class="btn btn-secondary btn-block" id="loadProgBtn" aria-label="Подставить программу тренировки">📋 Подставить программу</button>
+      <button class="btn btn-secondary btn-block" id="loadProgBtn" aria-label="Подставить программу тренировки">📋 Подставить<span class="load-prog-type">Верх · цикл А</span></button>
     </div>
 
     <div class="field mt">
@@ -640,10 +643,10 @@ textarea{resize:vertical;min-height:70px}
     <div class="filters">
       <select id="histFilterType" aria-label="Фильтр по типу">
         <option value="">Все типы</option>
-        <option value="A">Верх А</option>
-        <option value="B">Верх Б</option>
-        <option value="D">Низ А</option>
-        <option value="E">Низ Б</option>
+        <option value="A">Верх · цикл А</option>
+        <option value="B">Верх · цикл Б</option>
+        <option value="D">Низ · цикл А</option>
+        <option value="E">Низ · цикл Б</option>
         <option value="C">Своя</option>
       </select>
       <input type="date" id="histFilterDate" aria-label="Фильтр по дате">
@@ -1082,10 +1085,10 @@ service cloud.firestore {
         </div>
         <div class="program-template-note">Изменения применяются только к кнопке «Подставить программу» и списку альтернатив. Сохранённые тренировки и текущий черновик не меняются.</div>
         <div class="seg" role="tablist" aria-label="Шаблон тренировки">
-          <button type="button" id="programTabA" role="tab">Верх А</button>
-          <button type="button" id="programTabB" role="tab">Верх Б</button>
-          <button type="button" id="programTabD" role="tab">Низ А</button>
-          <button type="button" id="programTabE" role="tab">Низ Б</button>
+          <button type="button" id="programTabA" role="tab" aria-label="Верх, цикл А">Верх<span class="seg-cycle">цикл А</span></button>
+          <button type="button" id="programTabB" role="tab" aria-label="Верх, цикл Б">Верх<span class="seg-cycle">цикл Б</span></button>
+          <button type="button" id="programTabD" role="tab" aria-label="Низ, цикл А">Низ<span class="seg-cycle">цикл А</span></button>
+          <button type="button" id="programTabE" role="tab" aria-label="Низ, цикл Б">Низ<span class="seg-cycle">цикл Б</span></button>
         </div>
         <div id="programTemplateList"></div>
         <button class="btn btn-secondary btn-block" id="programAddExerciseBtn">➕ Добавить упражнение</button>
@@ -2080,7 +2083,7 @@ function newForm(){
 function buildProgramExercises(type){
   return []; // любой тип начинается с пустой формы; программа добавляется отдельной кнопкой
 }
-function typeLabel(t){ return {A:'Верх А', B:'Верх Б', C:'Своя', D:'Низ А', E:'Низ Б'}[t] || t; }
+function typeLabel(t){ return {A:'Верх · цикл А', B:'Верх · цикл Б', C:'Своя', D:'Низ · цикл А', E:'Низ · цикл Б'}[t] || t; }
 function setWorkoutType(type){
   if(!form) form = newForm();
   if(form.type === type) return;
@@ -2139,7 +2142,11 @@ function renderLoadProgramButton(){
     const names = {};
     form.exercises.forEach(function(ex){ names[ex.name] = true; });
     visible = prog.some(function(ex){ return !names[ex.name]; });
-    btn.textContent = '📋 Подставить «' + typeLabel(form.type) + '»';
+    btn.textContent = '📋 Подставить';
+    const type = document.createElement('span');
+    type.className = 'load-prog-type';
+    type.textContent = typeLabel(form.type);
+    btn.appendChild(type);
     btn.setAttribute('aria-label', 'Подставить программу «' + typeLabel(form.type) + '»');
     btn.title = 'Подставить программу «' + typeLabel(form.type) + '»';
   }
